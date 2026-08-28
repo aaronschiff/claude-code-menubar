@@ -6,9 +6,10 @@ It draws the Claude Code mascot in your menubar, tinted to the most urgent state
 
 | Color | Status | Meaning |
 |---|---|---|
-| Grey | working | Claude is doing something |
+| White | working | Claude is doing something |
 | Green | ready | Turn finished, waiting on your next message |
 | Amber | needs you | Blocked on a permission prompt or a question |
+| Grey | idle | No Claude Code sessions running |
 
 If several sessions share the top state, a count is appended to the icon. Click it to see every live session — labelled with its conversation title, project directory, state, and how long it's been in that state — and click any entry to bring that session's terminal to the front and switch to its tab.
 

@@ -4,9 +4,10 @@
 -- ~/.claude/sessions/<pid>.json and shows the Claude Code mascot, tinted to
 -- the most urgent session state. No Claude Code hooks required.
 --
---   grey   working   (status "busy")
+--   white  working   (status "busy")
 --   green  ready     (status "idle"    — turn finished, waiting on you)
 --   amber  needs you (status "waiting" — permission prompt or question)
+--   grey   idle      (no sessions running)
 --
 -- Troubleshoot from a terminal with:
 --   hs -c 'print(require("claude-menubar").status())'
@@ -18,7 +19,7 @@ local SESSIONS_DIR = HOME .. "/.claude/sessions"
 
 -- Colours chosen to stay legible against both light and dark menubars.
 local COLORS = {
-  busy    = { hex = "#9AA4B4" },
+  busy    = { hex = "#FFFFFF" },
   idle    = { hex = "#5CB37A" },
   waiting = { hex = "#FFB020" },
   none    = { hex = "#8A94A6", alpha = 0.45 },
