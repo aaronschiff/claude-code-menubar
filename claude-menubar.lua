@@ -179,11 +179,30 @@ local function truncate(str, max)
   return str:sub(1, utf8.offset(str, max) - 1) .. "\u{2026}"
 end
 
-local function dot(status, size)
-  return hs.styledtext.new("\u{25CF}", {
-    color = COLORS[status] or COLORS.busy,
-    font = { size = size or 13 },
-  })
+-- A menu item's `title` colour is text, and NSMenu's vibrancy effect washes
+-- near-white/near-black text out to grey. Rendering the dot as a small bitmap
+-- (the same technique `build_icon` uses for the mascot) sidesteps that, so the
+-- dropdown dots reliably match the mascot's colours.
+local DOT_SIZE = 10
+local dot_cache = {}
+
+local function build_dot(status)
+  local body = COLORS[status] or COLORS.busy
+  local canvas = hs.canvas.new({ x = 0, y = 0, w = DOT_SIZE, h = DOT_SIZE })
+  canvas[1] = {
+    type = "oval",
+    action = "fill",
+    fillColor = body,
+    frame = { x = 0, y = 0, w = DOT_SIZE, h = DOT_SIZE },
+  }
+  local image = canvas:imageFromCanvas()
+  canvas:delete()
+  return image:setSize({ w = DOT_SIZE, h = DOT_SIZE })
+end
+
+local function dot_icon_for(status)
+  if not dot_cache[status] then dot_cache[status] = build_dot(status) end
+  return dot_cache[status]
 end
 
 -- ── Focusing a session's terminal ───────────────────────────────────────────
@@ -282,9 +301,9 @@ local function build_menu()
     local label = truncate(title or s.name or ("pid " .. s.pid), 60)
 
     items[#items + 1] = {
-      title = dot(s.status)
-        .. hs.styledtext.new("  " .. label, { font = { size = 13 } })
+      title = hs.styledtext.new(label, { font = { size = 13 } })
         .. hs.styledtext.new(detail, { color = COLORS.none, font = { size = 11 } }),
+      image = dot_icon_for(s.status),
       fn = function() focus_session(s, title) end,
     }
   end
@@ -332,6 +351,7 @@ function M.stop()
   if watcher then watcher:stop(); watcher = nil end
   if menubar_item then menubar_item:delete(); menubar_item = nil end
   icon_cache = {}
+  dot_cache = {}
 end
 
 -- Introspection helper: reports what the indicator currently shows.
